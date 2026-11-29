@@ -220,5 +220,16 @@ class Reservation(models.Model):
     def total_price(self):
         return self.unit_price * self.quantity
 
+    @property
+    def time_left_label(self):
+        remaining_seconds = max(0, int((self.expires_at - timezone.now()).total_seconds()))
+        if remaining_seconds == 0:
+            return 'Expiring soon'
+        remaining_minutes = (remaining_seconds + 59) // 60
+        hours, minutes = divmod(remaining_minutes, 60)
+        if hours >= 1:
+            return f'{hours}h {minutes}m left' if minutes else f'{hours}h left'
+        return f'{minutes}m left'
+
     def __str__(self):
         return f'{self.reservation_code or self.pk} - {self.medicine} ({self.quantity})'

@@ -366,6 +366,14 @@ class UserPortalTests(TestCase):
         list_res = self.client.get(reverse('user_reservations'), {'folder': 'pending'})
         self.assertContains(list_res, reservation.reservation_code)
         self.assertContains(list_res, self.med_biogesic.medicine_name)
+        self.assertNotContains(list_res, 'Pending (24h)')
+        self.assertContains(list_res, f'Pending · {reservation.time_left_label}')
+
+        Reservation.objects.filter(pk=reservation.pk).update(
+            expires_at=timezone.now() + timedelta(hours=5, minutes=12)
+        )
+        updated_res = self.client.get(reverse('user_reservations'), {'folder': 'pending'})
+        self.assertContains(updated_res, 'Pending · 5h')
 
         over_res = self.client.post(
             reverse('reserve_medicine', args=[inv.pk]),

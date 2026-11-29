@@ -13,44 +13,35 @@ ROLE_HOME = {
     'pharmacy': 'pharmacy_dashboard',
     'admin': 'admin_dashboard',
 }
-
 ROLE_LOGIN = {
     'user': 'login',
     'pharmacy': 'pharmacy_login',
     'admin': 'admin_login',
 }
-
 ROLE_MODELS = {
     'user': ('home_app', 'User'),
     'pharmacy': ('pharmacy_app', 'Pharmacy'),
     'admin': ('admin_app', 'Admin'),
 }
-
-
 class PasswordMixin:
     """Adds set_password / check_password on top of a `password_hash` column."""
-
     def set_password(self, raw_password):
         self.password_hash = make_password(raw_password)
 
     def check_password(self, raw_password):
         return check_password(raw_password, self.password_hash)
 
-
 def get_account_model(role):
     app_label, model_name = ROLE_MODELS[role]
     return apps.get_model(app_label, model_name)
-
 
 def login_account(request, role, account):
     request.session.cycle_key()
     request.session[SESSION_ROLE] = role
     request.session[SESSION_ID] = account.pk
 
-
 def logout_account(request):
     request.session.flush()
-
 
 def get_account(request):
     """Return the logged-in account object (or None). Cached per request."""
@@ -66,7 +57,6 @@ def get_account(request):
             account = None
     request._medfind_account = account
     return account
-
 
 def role_required(role):
     """Only let accounts of the given role ('user', 'pharmacy', 'admin') in."""

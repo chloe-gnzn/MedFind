@@ -53,7 +53,9 @@
             </div>
             <div class="sr-row-side">
                 {% if r.status == 'pending' %}
-                    <span class="badge low_stock">Pending (24h)</span>
+                    <span class="badge low_stock js-res-countdown"
+                          data-expires-at="{{ r.expires_at.isoformat }}"
+                          data-prefix="Pending · ">Pending · {{ r.time_left_label }}</span>
                 {% elif r.status == 'claimed' %}
                     <span class="badge available">Claimed</span>
                 {% else %}
@@ -70,4 +72,28 @@
     {% endfor %}
     </div>
 </section>
+<script>
+(function () {
+    function formatTimeLeft(ms) {
+        const secs = Math.max(0, Math.floor(ms / 1000));
+        if (secs === 0) return 'Expiring soon';
+        const mins = Math.ceil(secs / 60);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h >= 1) return m ? (h + 'h ' + m + 'm left') : (h + 'h left');
+        return m + 'm left';
+    }
+    function tick() {
+        const now = Date.now();
+        document.querySelectorAll('.js-res-countdown').forEach(function (el) {
+            const target = Date.parse(el.dataset.expiresAt);
+            if (isNaN(target)) return;
+            const prefix = el.dataset.prefix || '';
+            const suffix = el.dataset.suffix || '';
+            el.textContent = prefix + formatTimeLeft(target - now) + suffix;
+        });
+    }
+    setInterval(tick, 30000);
+})();
+</script>
 {% endblock %}

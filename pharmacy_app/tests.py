@@ -392,6 +392,7 @@ class PharmacyMissingScreensTests(TestCase):
         pending_page = self.client.get(reverse('pharmacy_reservations'), {'folder': 'pending'})
         self.assertEqual(pending_page.status_code, 200)
         self.assertContains(pending_page, r1.reservation_code)
+        self.assertContains(pending_page, 'left before unclaimed')
         self.assertContains(pending_page, 'Claimed')
         self.assertContains(pending_page, 'Not claimed')
 
